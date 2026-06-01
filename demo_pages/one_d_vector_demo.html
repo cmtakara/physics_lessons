@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1D Physics: Scalar vs. Vector Motion</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .container {
+            background-color: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+        canvas {
+            border: 1px solid #ccc;
+            background-color: #fafafa;
+            display: block;
+            margin: 10px auto;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .card {
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .scalar-card {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+        }
+        .vector-card {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+        h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        p {
+            margin: 5px 0;
+            font-size: 13px;
+        }
+        .value {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="font-size:1.5em;">1D Physics: Scalar vs. Vector</h1>
+    <p>Watch the car move right, turn around, and move left. Notice how scalar tracking ignores direction, while vector tracking accounts for it.</p>
+    
+    <div class="controls">
+        <button id="startBtn">Start Simulation</button>
+        <button id="resetBtn">Reset</button>
+    </div>
+
+    <canvas id="physicsCanvas" width="760" height="200"></canvas>
+
+    <div class="stats-panel">
+        <div class="card scalar-card">
+            <h4>Scalar Quantities (Magnitude Only)</h4>
+            <p>Total Distance: <span id="distVal" class="value">0</span> meters</p>
+            <p>Current Speed: <span id="speedVal" class="value">0</span> m/s</p>
+        </div>
+        <div class="card vector-card">
+            <h4>Vector Quantities (Magnitude & Direction)</h4>
+            <p>Displacement: <span id="dispVal" class="value">0</span> meters</p>
+            <p>Current Velocity: <span id="velVal" class="value">0</span> m/s</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Buttons
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // UI Outputs
+    const distVal = document.getElementById('distVal');
+    const speedVal = document.getElementById('speedVal');
+    const dispVal = document.getElementById('dispVal');
+    const velVal = document.getElementById('velVal');
+
+    // Physics Variables (1 pixel = 1 meter for simplicity)
+    const startX = 150; 
+    let posX = startX;
+    let initialX = startX;
+    let velocity = 1; // positive means right
+    let distanceTraveled = 0;
+    
+    let isRunning = false;
+    let animationFrameId;
+
+    // Timeline triggers for 1D turnaround demo
+    let frameCount = 0;
+
+    function drawTrack() {
+        // Draw the 1D coordinate line
+        ctx.beginPath();
+        ctx.moveTo(50, 120);
+        ctx.lineTo(710, 120);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw origin line (0m mark)
+        ctx.beginPath();
+        ctx.moveTo(startX, 110);
+        ctx.lineTo(startX, 130);
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#000';
+        ctx.fillText("Origin (0m)", startX - 25, 145);
+        ctx.fillText("+ Direction →", 620, 145);
+    }
+
+    function drawObject() {
+        // Draw the moving object (a simple block representing a car)
+        ctx.fillStyle = '#ff5722';
+        ctx.fillRect(posX - 20, 80, 40, 30);
+
+        // Draw wheels
+        ctx.fillStyle = '#333';
+        ctx.beginPath();
+        ctx.arc(posX - 12, 110, 6, 0, Math.PI * 2);
+        ctx.arc(posX + 12, 110, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw displacement vector arrow (Green) from origin to object
+        if (posX !== initialX) {
+            ctx.beginPath();
+            ctx.moveTo(initialX, 50);
+            ctx.lineTo(posX, 50);
+            ctx.strokeStyle = '#4caf50';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            // Arrowhead
+            ctx.fillStyle = '#4caf50';
+            ctx.beginPath();
+            const arrowDir = posX > initialX ? 1 : -1;
+            ctx.moveTo(posX, 50);
+            ctx.lineTo(posX - (8 * arrowDir), 45);
+            ctx.lineTo(posX - (8 * arrowDir), 55);
+            ctx.fill();
+        }
+    }
+
+    function updatePhysics() {
+        if (!isRunning) return;
+
+        frameCount++;
+
+        // Simulate a turnaround sequence
+        // Move right for 120 frames, then move left for 180 frames, then stop
+        if (frameCount > 300 && frameCount <= 600) {
+            velocity = -1; // Change direction to left
+        } else if (frameCount > 650) {
+            velocity = 0; // Stop
+            isRunning = false;
+            startBtn.disabled = true;
+        }
+
+        // Calculate Vector values
+        posX += velocity;
+        let displacement = posX - initialX;
+
+        // Calculate Scalar values
+        distanceTraveled += Math.abs(velocity);
+        let speed = Math.abs(velocity);
+
+        // Update UI Text
+        distVal.textContent = distanceTraveled;
+        speedVal.textContent = speed;
+        dispVal.textContent = displacement;
+        velVal.textContent = velocity;
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        drawTrack();
+        updatePhysics();
+        drawObject();
+
+        if (isRunning) {
+            animationFrameId = requestAnimationFrame(animate);
+        }
+    }
+
+    // Event Listeners
+    startBtn.addEventListener('click', () => {
+        if (!isRunning) {
+            isRunning = true;
+            startBtn.textContent = "Pause";
+            animate();
+        } else {
+            isRunning = false;
+            startBtn.textContent = "Resume";
+            cancelAnimationFrame(animationFrameId);
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        isRunning = false;
+        cancelAnimationFrame(animationFrameId);
+        
+        // Reset variables
+        posX = startX;
+        velocity = 1;
+        distanceTraveled = 0;
+        frameCount = 0;
+
+        // Reset UI Text
+        distVal.textContent = "0";
+        speedVal.textContent = "0";
+        dispVal.textContent = "0";
+        velVal.textContent = "0";
+        
+        startBtn.textContent = "Start Simulation";
+        startBtn.disabled = false;
+
+        // Redraw initial state
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawTrack();
+        drawObject();
+    });
+
+    // Initial render
+    drawTrack();
+    drawObject();
+</script>
+
+</body>
+</html>

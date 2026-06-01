@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Projectile Motion Simulator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            color: #1a202c;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                flex-direction: row;
+            }
+        }
+
+        .controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 250px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: #3182ce;
+        }
+
+        .value-display {
+            font-variant-numeric: tabular-nums;
+            width: 60px;
+            text-align: right;
+            font-weight: bold;
+            color: #2b6cb0;
+        }
+
+        .stats {
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            color: #718096;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .canvas-container {
+            flex: 2;
+            position: relative;
+            background: #fafafa;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        button {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>2D Projectile Motion Simulator</h1>
+
+    <div class="container">
+        <!-- Controls Panel -->
+        <div class="controls">
+            <div class="control-group">
+                <label for="angle">Initial Angle (°)</label>
+                <div class="input-row">
+                    <input type="range" id="angle" min="0" max="90" value="45" step="1">
+                    <span id="angle-val" class="value-display">45°</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="vX">Initial X Velocity (m/s)</label>
+                <div class="input-row">
+                    <input type="range" id="vX" min="1" max="100" value="30" step="1">
+                    <span id="vX-val" class="value-display">30</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label for="vY">Initial Y Velocity (m/s)</label>
+                <div class="input-row">
+                    <input type="range" id="vY" min="1" max="100" value="40" step="1">
+                    <span id="vY-val" class="value-display">40</span>
+                </div>
+            </div>
+
+            <button id="fireBtn">Launch Projectile</button>
+
+            <!-- Live Telemetry Data -->
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Magnitude (v₀):</span>
+                    <span id="stat-v0" class="stat-value">0.00 m/s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Max Height (Peak):</span>
+                    <span id="stat-height" class="stat-value">0.00 m</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Landing Distance (Range):</span>
+                    <span id="stat-range" class="stat-value">0.00 m</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Flight Time:</span>
+                    <span id="stat-time" class="stat-value">0.00 s</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas Panel -->
+        <div class="canvas-container">
+            <canvas id="simCanvas"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Setup elements
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const angleInput = document.getElementById('angle');
+        const vXInput = document.getElementById('vX');
+        const vYInput = document.getElementById('vY');
+
+        const angleVal = document.getElementById('angle-val');
+        const vXVal = document.getElementById('vX-val');
+        const vYVal = document.getElementById('vY-val');
+
+        const fireBtn = document.getElementById('fireBtn');
+
+        const statV0 = document.getElementById('stat-v0');
+        const statHeight = document.getElementById('stat-height');
+        const statRange = document.getElementById('stat-range');
+        const statTime = document.getElementById('stat-time');
+
+        // Constant Physics parameters
+        const g = 9.81; // Negative acceleration applied downwards in calculations
+
+        // Simulation State variables
+        let params = { angle: 45, vx0: 30, vy0: 40 };
+        let animation = {
+            running: false,
+            startTime: null,
+            elapsedTime: 0,
+            trajectory: [] // Stores history of coordinates for drawing the path
+        };
+
+        // UI padding configurations inside canvas
+        const paddingLeft = 60;
+        const paddingBottom = 50;
+        const paddingTop = 40;
+        const paddingRight = 40;
+
+        // Auto-calculated analytical flight parameters
+        let peakY = 0;
+        let landingX = 0;
+        let totalFlightTime = 0;
+        let metersPerPixel = 1;
+
+        // Handle canvas sizing dynamically
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            draw();
+        }
+
+        // Parse slide values and pre-calculate structural trajectory endpoints
+        function updateParameters() {
+            params.angle = parseFloat(angleInput.value);
+            params.vx0 = parseFloat(vXInput.value);
+            params.vy0 = parseFloat(vYInput.value);
+
+            angleVal.textContent = params.angle + '°';
+            vXVal.textContent = params.vx0 + ' m/s';
+            vYVal.textContent = params.vy0 + ' m/s';
+
+            // Analytical Physics Equations
+            const v0 = Math.sqrt(params.vx0 * params.vx0 + params.vy0 * params.vy0);
+            totalFlightTime = (2 * params.vy0) / g;
+            landingX = params.vx0 * totalFlightTime;
+            peakY = (params.vy0 * params.vy0) / (2 * g);
+
+            // Update Telemetry sidebar strings
+            statV0.textContent = `${v0.toFixed(2)} m/s`;
+            statHeight.textContent = `${peakY.toFixed(2)} m`;
+            statRange.textContent = `${landingX.toFixed(2)} m`;
+            statTime.textContent = `${totalFlightTime.toFixed(2)} s`;
+
+            calculateScale();
+            if (!animation.running) {
+                resetSimulation();
+            }
+        }
+
+        // Scale scaling matrices to fit the landing point dynamically into view
+        function calculateScale() {
+            const plotWidth = (canvas.width / window.devicePixelRatio) - paddingLeft - paddingRight;
+            const plotHeight = (canvas.height / window.devicePixelRatio) - paddingTop - paddingBottom;
+
+            // Find scale steps needed for meters per individual CSS pixels 
+            // Ensures a minimum structural metric frame boundary window of 20 meters
+            const scaleX = Math.max(landingX, 20) / plotWidth;
+            const scaleY = Math.max(peakY, 15) / plotHeight;
+
+            // Bind universal uniform standard pixel coordinate conversion aspect scalar
+            metersPerPixel = Math.max(scaleX, scaleY) * 1.15; // 15% padding cushion margin
+        }
+
+        // Coordinate transformations from Physical metrics to Canvas Space
+        function toCanvasCoords(mx, my) {
+            const viewHeight = canvas.height / window.devicePixelRatio;
+            const cx = paddingLeft + (mx / metersPerPixel);
+            const cy = viewHeight - paddingBottom - (my / metersPerPixel);
+            return { x: cx, y: cy };
+        }
+
+        // Reset tracking structures
+function resetSimulation() {
+    animation.running = false;
+    animation.elapsedTime = 0;
+    animation.trajectory = [];
+    draw();
+}
+
+function startSimulation() {
+    updateParameters();
+    animation.running = true;
+    animation.startTime = performance.now();
+    animation.trajectory = [];
+    requestAnimationFrame(animateFrame);
+}
+
+// Core Render loop step execution frame mapping
+function animateFrame(timestamp) {
+    if (!animation.running) return;
+    animation.elapsedTime = (timestamp - animation.startTime) / 1000;
+    if (animation.elapsedTime > totalFlightTime) {
+        animation.elapsedTime = totalFlightTime;
+        animation.running = false;
+    }
+    // Physics calculation step for current point in time
+    const t = animation.elapsedTime;
+    const currentX = params.vx0 * t;
+    const currentY = (params.vy0 * t) - (0.5 * g * t * t);
+    animation.trajectory.push({ x: currentX, y: currentY });
+    draw();
+    if (animation.running) {
+        requestAnimationFrame(animateFrame);
+    }
+}
+
+// Main Draw Execution
+function draw() {
+    const w = canvas.width / window.devicePixelRatio;
+    const h = canvas.height / window.devicePixelRatio;
+    ctx.clearRect(0, 0, w, h);
+    // Establish coordinate system ground zero point
+    const origin = toCanvasCoords(0, 0);
+    drawGrid(w, h, origin);
+    drawAxes(w, h, origin);
+    drawTrajectory();
+    drawProjectile(origin);
+}
+
+// Dynamic standard modular grid step scaling adjustments
+function drawGrid(w, h, origin) {
+    // Find a clean step scale value dynamically (e.g., increments of 5, 10, 20, 50, 100, 200...)
+    let targetMetricStep = 5;
+    const dynamicRangeMax = Math.max(landingX, peakY);
+    if (dynamicRangeMax > 40) targetMetricStep = 10;
+    if (dynamicRangeMax > 100) targetMetricStep = 20;
+    if (dynamicRangeMax > 200) targetMetricStep = 50;
+    if (dynamicRangeMax > 500) targetMetricStep = 100;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#718096';
+    ctx.font = '10px sans-serif';
+    // Draw Vertical lines and X markings
+    for (let x = 0; x <= landingX * 1.5; x += targetMetricStep) {
+        const pos = toCanvasCoords(x, 0);
+        if (pos.x > w) break;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, paddingTop);
+        ctx.lineTo(pos.x, h - paddingBottom);
+        ctx.stroke();
+        // Draw X labels on axis ground
+        ctx.fillText(x + 'm', pos.x - 10, h - paddingBottom + 20);
+    }
+    // Draw Horizontal lines and Y markings
+    for (let y = 0; y <= peakY * 1.5; y += targetMetricStep) {
+        const pos = toCanvasCoords(0, y);
+        if (pos.y < paddingTop) break;
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, pos.y);
+        ctx.lineTo(w - paddingRight, pos.y);
+        ctx.stroke();
+        // Draw Y axis metrics values
+        ctx.fillText(y + 'm', paddingLeft - 35, pos.y + 4);
+    }
+}
+
+function drawAxes(w, h, origin) {
+    ctx.strokeStyle = '#2d3748';
+    ctx.lineWidth = 2;
+    // X-Axis Baseline Floor
+    ctx.beginPath();
+    ctx.moveTo(paddingLeft, origin.y);
+    ctx.lineTo(w - paddingRight, origin.y);
+    ctx.stroke();
+    // Y-Axis Lateral Wall Boundary
+    ctx.beginPath();
+    ctx.moveTo(origin.x, paddingTop);
+    ctx.lineTo(origin.x, h - paddingBottom);
+    ctx.stroke();
+}
+
+function drawTrajectory() {
+    if (animation.trajectory.length < 2) return;
+    ctx.beginPath();
+    ctx.strokeStyle = '#e53e3e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    const startPos = toCanvasCoords(animation.trajectory[0].x, animation.trajectory[0].y);
+    ctx.moveTo(startPos.x, startPos.y);
+    for (let i = 1; i < animation.trajectory.length; i++) {
+        const pos = toCanvasCoords(animation.trajectory[i].x, animation.trajectory[i].y);
+        ctx.lineTo(pos.x, pos.y);
+    }
+    ctx.stroke();
+}
+
+function drawProjectile(origin) {
+    let cx = origin.x;
+    let cy = origin.y;
+    // If running or finished, locate rendering position relative to array data endpoint trace
+    if (animation.trajectory.length > 0) {
+        const currentPoint = animation.trajectory[animation.trajectory.length - 1];
+        const pos = toCanvasCoords(currentPoint.x, currentPoint.y);
+        cx = pos.x;
+        cy = pos.y;
+    }
+    // Render Ball
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+    ctx.fillStyle = '#3182ce';
+    ctx.fill();
+    ctx.strokeStyle = '#2b6cb0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+// Add event listeners
+[angleInput, vXInput, vYInput].forEach(input => {
+    input.addEventListener('input', updateParameters);
+});
+
+fireBtn.addEventListener('click', startSimulation);
+window.addEventListener('resize', resizeCanvas);
+
+// Initial launch configuration load sequences
+window.onload = () => {
+    resizeCanvas();
+    updateParameters();
+};
+
+</script>
+</body>
+</html>

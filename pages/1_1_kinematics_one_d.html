@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinematics</title>
+    <link rel="stylesheet" href="../styles/main.css">
+</head>
+
+<body style="width: 100vw;">
+    <a href="../index.html">Back to Index</a>
+    <h1>Lesson 1 - Kinematics</h1>
+    <h2>Lesson 1 A - Scalars and Vectors in ONE dimension</h2>
+    <h3>Definitions</h3>
+    <ul>
+        <li><strong>Scalar</strong> - a quantity defined by ONLY the value</li>
+        <li><strong>Vector</strong> - a quantity defined by the value AND the direction.</li>
+        <p>An example of a scalar/vector pair is distance, which is scalar, and displacement, which is a vector.  In this situation, distance is the cumulative amount traveled, and we aren't paying any attention to the direction.
+            Displacement is relative to the starting point, and could be zero or negative, even if the distance traveled is quite large. (see the demonstration below)
+        </p>
+        <p>One-dimensional vectors are generally represented with a positive or negative sign.  Two-dimentional vectors are generally represented with an arrow that has an angle and a magnitude.</p>
+        <a href="https://www.geeksforgeeks.org/maths/difference-between-scalar-and-vector-quantities/" target="_blank">
+            <figure>
+                <img
+                    src="https://media.geeksforgeeks.org/wp-content/uploads/20250122163214792402/scalar_vs_vector.webp" />
+                <figcaption>click on the image to leave this site to go to GeeksforGeeks website for further description
+                    of differences</figcaption>
+            </figure>
+        </a>
+    </ul>
+    <h3>Formulas</h3>
+    <ol>
+        <li>
+            <math xmlns="http://w3.org" display="block">
+                <!-- Vector v -->
+                <mover>
+                    <mi>v</mi>
+                    <mo>&rarr;</mo>
+                </mover>
+
+                <!-- Equals sign -->
+                <mo>=</mo>
+
+                <!-- Vector v-naught (subscript 0) -->
+                <msub>
+                    <mover>
+                        <mi>v</mi>
+                        <mo>&rarr;</mo>
+                    </mover>
+                    <mn>0</mn>
+                </msub>
+
+                <!-- Plus sign -->
+                <mo>+</mo>
+
+                <!-- Vector a -->
+                <mover>
+                    <mi>a</mi>
+                    <mo>&rarr;</mo>
+                </mover>
+
+                <!-- Variable t -->
+                <mi>t</mi>
+            </math>
+        </li>
+        <li>
+            <math xmlns="http://w3.org" display="block">
+                <msub>
+                    <mi>v</mi>
+                    <mn>x</mn>
+                </msub>
+                <mo>=</mo>
+                <msub>
+                    <mi>v</mi>
+                    <mn>x0</mn>
+                </msub>
+                <mo>+</mo>
+                <msub>
+                    <mi>a</mi>
+                    <mn>x</mn>
+                </msub>
+                <mi>t</mi>
+            </math>
+        </li>
+    </ol>
+    <h3>Demonstration</h3>
+    <iframe src="../demo_pages/one_d_vector_demo.html" style="width: 100vw; height: 500px;">
+    </iframe>
+    <h3>Examples</h3>
+    <h4>Scalar versus Vector Examples</h4>
+    <table>
+
+        <thead>
+            <tr>
+
+                <th class="scalar-col">Scalar Quantities</th>
+                <th class="vector-col">Vector Quantities</th>
+                <th>Units</th>
+            </tr>
+        </thead>
+        <tbody>
+                        <tr>
+                <td class="scalar-col"><strong>Time:</strong> e.g., 50s</td>
+                <td class="vector-col"><strong></strong></td>
+                <td>s</td>
+            </tr>
+            <tr>
+                <td class="scalar-col"><strong>Distance:</strong> e.g., 50 meters</td>
+                <td class="vector-col"><strong>Displacement:</strong> e.g., 50 meters North</td>
+                <td>m</td>
+            </tr>
+            <tr>
+                <td class="scalar-col"><strong>Speed:</strong> e.g., 20 m/s</td>
+                <td class="vector-col"><strong>Velocity:</strong> e.g., 20 m/s East</td>
+                <td>m/s</td>
+            </tr>
+            <tr>
+                <td class="scalar-col"><strong></strong> </td>
+                <td class="vector-col"><strong>Acceleration:</strong> e.g., 9.8 m/s^2 down</td>
+                <td>m/s^2</td>
+            </tr>
+            <tr>
+                <td class="scalar-col"><strong></strong> </td>
+                <td class="vector-col"><strong>Force:</strong> e.g., 20N perpendicular to a surface</td>
+                <td>N</td>
+            </tr>
+            <tr>
+                <td class="scalar-col"><strong></strong> </td>
+                <td class="vector-col"><strong>Momentum:</strong> e.g., 3000 kg m/s^2 to the right</td>
+                <td>kg m/s^2</td>
+            </tr>
+            <tr>
+                <td>Changes only when its numerical value changes.</td>
+                <td>Changes when either its magnitude, its direction, or both change.</td>
+                <td>&nbsp;</td>
+            </tr>
+        </tbody>
+
+    </table>
+    <h3>Questions</h3>
+    <ul>
+        <li>Can you identify whether a quantity is a scalar or a vector?
+            <br> &emsp; Is weight a vector or a scalar?
+        </li>
+        <li>Can you model one-dimensional vectors with arrows and differing direction and length or numerically with
+            different signs.</li>
+        <li>Do you know the difference between distance and displacement and the difference between speed and velocity?
+        </li>
+        <li>Can you provide the vector sum in one dimension?</li>
+    </ul>
+    <h3>Problems</h3>
+    <a href="https://www.khanacademy.org/science/ap-college-physics-1/xf557a762645cccc5:kinematics/xf557a762645cccc5:scalars-and-vectors-in-1d/e/scalars-and-vectors" target="_blank">Go to the Khan Academy practice on scalars and vectors</a>
+</body>
+
+</html>

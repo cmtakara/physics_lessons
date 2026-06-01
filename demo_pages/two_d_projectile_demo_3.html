@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Projectile Motion Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #004085;
+        }
+
+        .canvas-container {
+            position: relative;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(45, 55, 72, 0.9);
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            min-width: 180px;
+        }
+
+        .history-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1060px;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .history-item:first-child {
+            font-weight: bold;
+            color: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Projectile Motion Simulator</h1>
+
+    <div class="container">
+        <div class="control-panel">
+            <h3>Controls</h3>
+            <div class="control-group">
+                <label for="inputMode">Input Mode:</label>
+                <select id="inputMode" onchange="toggleInputMode()">
+                    <option value="angleSpeed">Angle & Magnitude</option>
+                    <option value="components">X & Y Velocity Components</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="grpAngle">
+                <label for="angle">Initial Angle (degrees):</label>
+                <input type="number" id="angle" value="45" min="0" max="90">
+            </div>
+
+            <div class="control-group" id="grpVelocity">
+                <label for="velocity">Velocity Magnitude (m/s):</label>
+                <input type="number" id="velocity" value="30" min="0">
+            </div>
+
+            <div class="control-group" id="grpVx" style="display: none;">
+                <label for="vx">Initial Velocity X (m/s):</label>
+                <input type="number" id="vx" value="21.21" min="0">
+            </div>
+
+            <div class="control-group" id="grpVy" style="display: none;">
+                <label for="vy">Initial Velocity Y (m/s):</label>
+                <input type="number" id="vy" value="21.21">
+            </div>
+
+            <div class="control-group">
+                <label for="height">Initial Height (m):</label>
+                <input type="number" id="height" value="10" min="0">
+            </div>
+
+            <div class="control-group">
+                <label for="gravity">Gravity (m/s²):</label>
+                <input type="number" id="gravity" value="9.81" min="0.1" step="0.1">
+            </div>
+
+            <button onclick="startSimulation()">Launch Projectile</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="simCanvas" width="700" height="450"></canvas>
+            <div class="dashboard" id="telemetryDash">
+                <strong>LIVE TELEMETRY</strong><br>
+                Time: 0.00s<br>
+                Height (Y): 0.00m<br>
+                Dist (X): 0.00m<br>
+                Speed: 0.00m/s<br>
+                Vx: 0.00m/s<br>
+                Vy: 0.00m/s
+            </div>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <h3>Previous Launches (Most Recent First)</h3>
+        <div id="historyList">No launches yet.</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const dash = document.getElementById('telemetryDash');
+
+        let g = 9.81;
+        let history = [];
+        let animationId = null;
+        let t = 0;
+        let dt = 0.02; // Smooth frame delta
+        let simData = null;
+        // let pathCoordinates = []; // Stores trail elements
+        //  let lastPathCoordinates = [];
+
+        let pathMeters = [];      // Stores active run in true physical meters (X, Y)
+        let lastPathMeters = [];  // Stores previous run in true physical meters (X, Y)
+
+        let scaleX, scaleY, maxX, maxY;
+
+        function toggleInputMode() {
+            const mode = document.getElementById('inputMode').value;
+            document.getElementById('grpAngle').style.display = mode === 'angleSpeed' ? 'block' : 'none';
+            document.getElementById('grpVelocity').style.display = mode === 'angleSpeed' ? 'block' : 'none';
+            document.getElementById('grpVx').style.display = mode === 'components' ? 'block' : 'none';
+            document.getElementById('grpVy').style.display = mode === 'components' ? 'block' : 'none';
+        }
+
+        function startSimulation() {
+            cancelAnimationFrame(animationId);
+            // ADD THESE TWO LINES TO SAVE THE OLD PATH BEFORE CLEARING IT
+            //   if (pathCoordinates.length > 0) {
+            //     lastPathCoordinates = [...pathCoordinates]; 
+            //   }
+            //   pathCoordinates = []; // Clear old trail elements
+
+            if (pathMeters.length > 0) {
+                lastPathMeters = [...pathMeters];
+            }
+            pathMeters = [];
+
+            const mode = document.getElementById('inputMode').value;
+            let v0x, v0y, angle, speed, height;
+            g = parseFloat(document.getElementById('gravity').value);
+            height = parseFloat(document.getElementById('height').value);
+
+            if (mode === 'angleSpeed') {
+                angle = parseFloat(document.getElementById('angle').value);
+                speed = parseFloat(document.getElementById('velocity').value);
+                const rad = angle * Math.PI / 180;
+                v0x = speed * Math.cos(rad);
+                v0y = speed * Math.sin(rad);
+            } else {
+                v0x = parseFloat(document.getElementById('vx').value);
+                v0y = parseFloat(document.getElementById('vy').value);
+                speed = Math.sqrt(v0x * v0x + v0y * v0y);
+                angle = Math.atan2(v0y, v0x) * 180 / Math.PI;
+            }
+
+            const discriminant = (v0y * v0y) + (2 * g * height);
+            const totalTime = (v0y + Math.sqrt(discriminant)) / g;
+            const maxDist = v0x * totalTime;
+
+            let apexHeight = height;
+            if (v0y > 0) {
+                apexHeight = height + (v0y * v0y) / (2 * g);
+            }
+
+            simData = {
+                v0x: v0x,
+                v0y: v0y,
+                height: height,
+                angle: angle,
+                maxDist: maxDist,
+                totalTime: totalTime,
+                v0: speed
+            };
+
+            const margin = 0.15;
+            maxX = maxDist > 0 ? maxDist * (1 + margin) : 50;
+            maxY = apexHeight * (1 + margin);
+
+            if (maxX < 10) maxX = 10;
+            if (maxY < 10) maxY = 10;
+
+            scaleX = canvas.width / maxX;
+            scaleY = canvas.height / maxY;
+
+            history.unshift(simData);
+            if (history.length > 5) history.pop();
+            updateHistoryUI();
+
+            t = 0;
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Grid System
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+
+            const stepX = maxX / 5;
+            const stepY = maxY / 5;
+
+            for (let i = 0; i <= maxX; i += stepX) {
+                let cx = i * scaleX;
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, canvas.height);
+                ctx.stroke();
+                ctx.fillStyle = '#718096';
+                ctx.font = '11px sans-serif';
+                ctx.fillText(i.toFixed(1) + 'm', cx + 4, canvas.height - 8);
+            }
+
+            for (let j = 0; j <= maxY; j += stepY) {
+                let cy = canvas.height - (j * scaleY);
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(canvas.width, cy);
+                ctx.stroke();
+                ctx.fillStyle = '#718096';
+                ctx.font = '11px sans-serif';
+                ctx.fillText(j.toFixed(1) + 'm', 6, cy - 4);
+            }
+
+            // Cap runtime limits cleanly at final land threshold
+            let currentT = Math.min(t, simData.totalTime);
+
+            // Kinematic Equations
+            let currentX = simData.v0x * currentT;
+            let currentY = simData.height + (simData.v0y * currentT) - (0.5 * g * currentT * currentT);
+
+            // Instantaneous Velocity Calculations
+            let currentVx = simData.v0x; // Acceleration X is 0
+            let currentVy = simData.v0y - (g * currentT); // Acceleration Y is negative g
+            let currentSpeed = Math.sqrt(currentVx * currentVx + currentVy * currentVy);
+
+            if (currentY < 0 || currentT >= simData.totalTime) {
+                currentY = 0;
+                currentX = simData.maxDist;
+                currentVy = simData.v0y - (g * simData.totalTime);
+                currentSpeed = Math.sqrt(currentVx * currentVx + currentVy * currentVy);
+            }
+
+            // Push modern pixel mappings to the trace container array
+            const drawX = currentX * scaleX;
+            const drawY = canvas.height - (currentY * scaleY);
+            // pathCoordinates.push({ x: drawX, y: drawY });
+                  pathMeters.push({x: currentX, y: currentY});
+
+                        // Render PREVIOUS Run (Recalculated to current active scale in BLUE)
+      if (lastPathMeters.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(lastPathMeters[0].x * scaleX, canvas.height - (lastPathMeters[0].y * scaleY));
+        for(let p = 1; p < lastPathMeters.length; p++){
+          ctx.lineTo(lastPathMeters[p].x * scaleX, canvas.height - (lastPathMeters[p].y * scaleY));
+        }
+        ctx.strokeStyle = 'rgba(0, 86, 179, 0.4)'; // Beautiful faded blue
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+            // if (lastPathCoordinates.length > 1) {
+            //     ctx.beginPath();
+            //     ctx.moveTo(lastPathCoordinates[0].x, lastPathCoordinates[0].y);
+            //     for (let p = 1; p < lastPathCoordinates.length; p++) {
+            //         ctx.lineTo(lastPathCoordinates[p].x, lastPathCoordinates[p].y);
+            //     }
+            //     ctx.strokeStyle = 'rgba(0, 86, 179, 0.4)'; // Faded blue trail for last run
+            //     ctx.lineWidth = 2;
+            //     ctx.stroke();
+            // }
+
+                  // Render CURRENT Active Run (Recalculated to current active scale in RED)
+      if (pathMeters.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(pathMeters[0].x * scaleX, canvas.height - (pathMeters[0].y * scaleY));
+        for(let p = 1; p < pathMeters.length; p++){
+          ctx.lineTo(pathMeters[p].x * scaleX, canvas.height - (pathMeters[p].y * scaleY));
+        }
+        ctx.strokeStyle = 'rgba(229, 62, 62, 0.35)'; // Beautiful faded crimson red
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+            // // Render Permanent Fading Arc Trail Path
+            // if (pathCoordinates.length > 1) {
+            //     ctx.beginPath();
+            //     ctx.moveTo(pathCoordinates[0].x, pathCoordinates[0].y);
+            //     for (let p = 1; p < pathCoordinates.length; p++) {
+            //         ctx.lineTo(pathCoordinates[p].x, pathCoordinates[p].y);
+            //     }
+            //     ctx.strokeStyle = 'rgba(229, 62, 62, 0.35)'; // Beautiful faded crimson trail
+            //     ctx.lineWidth = 3;
+            //     ctx.stroke();
+            // }
+
+            // Render Projectile Ball
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#e53e3e';
+            ctx.fill();
+            ctx.strokeStyle = '#2d3748';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Update Dashboard Box Text Metrics
+            // Corrected Dashboard Template Literal Block
+            dash.innerHTML = `<strong>LIVE TELEMETRY</strong><br>
+  Time: ${currentT.toFixed(2)}s / ${simData.totalTime.toFixed(2)}s<br>
+  Height (Y): ${currentY.toFixed(2)}m<br>
+  Dist (X): ${currentX.toFixed(2)}m<br>
+  Speed: ${currentSpeed.toFixed(2)}m/s<br>
+  Vx: ${currentVx.toFixed(2)}m/s<br>
+  Vy: ${currentVy.toFixed(2)}m/s`;
+
+            // Termination Condition Checks
+            if (t >= simData.totalTime) {
+                cancelAnimationFrame(animationId);
+                return;
+            }
+
+            t += dt;
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function updateHistoryUI() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            history.forEach((run, index) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+
+                // Wrapped the string value in backticks below
+                div.innerHTML = `<strong>Launch #${index + 1}:</strong> Ang: ${run.angle.toFixed(1)}° | Vel: ${run.v0.toFixed(1)}m/s | H: ${run.height.toFixed(1)}m | Final Distance: ${run.maxDist.toFixed(2)}m | Air Time: ${run.totalTime.toFixed(2)}s`;
+
+                historyList.appendChild(div);
+            });
+
+
+        }
+
+    </script>
+</body>
+
+</html>

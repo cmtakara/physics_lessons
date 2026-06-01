@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Physics: Scalar vs. Vector Motion</title>
+    <style>
+        :root {
+            --bg-color: #1e1e24;
+            --card-bg: #2a2a35;
+            --text-color: #f5f5f7;
+            --scalar-color: #ff5964;
+            --vector-color: #35a7ff;
+            --accent-color: #fae12f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #b3b3cc;
+            line-height: 1;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .canvas-container {
+            position: relative;
+            background-color: #111116;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 8px;
+        }
+
+        .controls {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #btnStart {
+            background-color: #2da44e;
+        }
+
+        #btnStart:hover {
+            background-color: #2c974b;
+        }
+
+        #btnStart:disabled {
+            background-color: #24422b;
+            color: #6a737d;
+            cursor: not-allowed;
+        }
+
+        #btnPause {
+            background-color: #c98200;
+        }
+
+        #btnPause:hover {
+            background-color: #b07200;
+        }
+
+        #btnPause:disabled {
+            background-color: #4d3918;
+            color: #6a737d;
+            cursor: not-allowed;
+        }
+
+        #btnReset {
+            background-color: #3f3f4a;
+        }
+
+        #btnReset:hover {
+            background-color: #525261;
+        }
+
+        .stats {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .scalar-text {
+            color: var(--scalar-color);
+        }
+
+        .vector-text {
+            color: var(--vector-color);
+        }
+
+        .legend {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            border-top: 1px solid #444;
+            padding-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .color-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .controls {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>2D Physics: Scalar vs. Vector Motion</h1>
+        <p>
+            <strong>Scalar</strong> values (Distance & Speed) care only about magnitude, tracking the total path
+            traveled.
+            <strong>Vector</strong> values (Displacement & Velocity) care about magnitude AND direction, tracking the
+            straight-line change from start to finish.
+        </p>
+    </header>
+
+    <div class="container">
+        <div class="canvas-container">
+            <canvas id="physicsCanvas" width="700" height="500"></canvas>
+        </div>
+
+        <div class="controls">
+            <h3>Simulation Engine</h3>
+
+            <div class="control-group">
+                <label for="speedSlider">Speed Magnitude (Scalar): <span id="speedVal">3</span></label>
+                <input type="range" id="speedSlider" min="1" max="8" step="0.5" value="3">
+            </div>
+
+            <div class="control-group">
+                <label for="angleSlider">Direction Angle (Vector): <span id="angleVal">45</span>°</label>
+                <input type="range" id="angleSlider" min="0" max="360" step="5" value="45">
+            </div>
+
+            <div class="btn-group">
+                <button id="btnStart">Start Motion</button>
+                <div class="action-row">
+                    <button id="btnPause" disabled>Pause</button>
+                    <button id="btnReset">Reset Path</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <h4>Live Metrics</h4>
+                <div class="stat-line">
+                    <span>Engine State:</span>
+                    <span id="statState" style="color: #ff5964; font-weight: bold;">STOPPED</span>
+                </div>
+                <div class="stat-line">
+                    <span>Time Elapsed:</span>
+                    <span id="statTime">0.00s</span>
+                </div>
+                <div class="stat-line scalar-text">
+                    <span>Distance (Scalar):</span>
+                    <span id="statDistance">0.0 px</span>
+                </div>
+                <div class="stat-line vector-text">
+                    <span>Displacement (Vector):</span>
+                    <span id="statDisplacement">0.0 px</span>
+                </div>
+                <div class="stat-line vector-text">
+                    <span>Current Position:</span>
+                    <span id="statPos">(0, 0)</span>
+                </div>
+            </div>
+
+            <div class="legend">
+                <h4>Visual Guide</h4>
+                <div class="legend-item">
+                    <div class="color-box" style="background-color: var(--scalar-color);"></div>
+                    <span>Scalar Path (Total Distance Traveled)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background-color: var(--vector-color);"></div>
+                    <span>Vector Displacement (Straight Line from Start)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background-color: var(--accent-color);"></div>
+                    <span>Velocity Vector Arrow (Direction & Speed)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('physicsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // DOM Elements
+        const speedSlider = document.getElementById('speedSlider');
+        const angleSlider = document.getElementById('angleSlider');
+        const speedVal = document.getElementById('speedVal');
+        const angleVal = document.getElementById('angleVal');
+
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnReset = document.getElementById('btnReset');
+
+        const statState = document.getElementById('statState');
+        const statTime = document.getElementById('statTime');
+        const statDistance = document.getElementById('statDistance');
+        const statDisplacement = document.getElementById('statDisplacement');
+        const statPos = document.getElementById('statPos');
+
+        // Physics Variables
+        const startX = canvas.width / 2;
+        const startY = canvas.height / 2;
+
+        let particle = {
+            x: startX,
+            y: startY,
+            radius: 8,
+            speed: parseFloat(speedSlider.value),
+            angle: parseFloat(angleSlider.value) * (Math.PI / 180),
+            vx: 0,
+            vy: 0
+        };
+
+        let pathHistory = [];
+        let totalDistance = 0;
+        let frameCount = 0;
+        let isMoving = false;
+
+        // Update velocities directly derived from manual inputs
+        function updateVelocities() {
+            // Inverting math for Canvas coordinates where Y goes downwards down-screen
+            particle.vx = particle.speed * Math.cos(particle.angle);
+            particle.vy = -particle.speed * Math.sin(particle.angle);
+        }
+
+        // Event Listeners for UI Controls
+        speedSlider.addEventListener('input', (e) => {
+            particle.speed = parseFloat(e.target.value);
+            speedVal.textContent = e.target.value;
+            updateVelocities();
+        });
+
+        angleSlider.addEventListener('input', (e) => {
+            let deg = parseInt(e.target.value);
+            angleVal.textContent = deg;
+            particle.angle = deg * (Math.PI / 180);
+            updateVelocities();
+        });
+
+        btnStart.addEventListener('click', () => {
+            isMoving = true;
+            btnStart.disabled = true;
+            btnPause.disabled = false;
+            statState.textContent = "RUNNING";
+            statState.style.color = "#2da44e";
+        });
+
+        btnPause.addEventListener('click', () => {
+            isMoving = false;
+            btnStart.disabled = false;
+            btnPause.disabled = true;
+            statState.textContent = "PAUSED";
+            statState.style.color = "#c98200";
+        });
+
+        btnReset.addEventListener('click', () => {
+            isMoving = false;
+            particle.x = startX;
+            particle.y = startY; pathHistory = [];
+            totalDistance = 0;
+            frameCount = 0;
+            btnStart.disabled = false;
+            btnPause.disabled = true;
+            statState.textContent = "STOPPED";
+            statState.style.color = "#ff5964";
+
+            // Set slider and angles back to default settings on reset
+            angleSlider.value = 45;
+            angleVal.textContent = 45;
+            speedSlider.value = 3;
+            speedVal.textContent = 3;
+            particle.speed = 3;
+            particle.angle = 45 * (Math.PI / 180);
+            updateVelocities();
+        });
+
+        // Vector Arrow Drawing Logic
+        function drawArrow(fromX, fromY, toX, toY, color, width = 2) {
+            const headLength = 10;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+            ctx.fill();
+        }
+
+        // Main Rendering Routine
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // 1. Draw Subtle Background Grid
+            ctx.strokeStyle = '#222230';
+            ctx.lineWidth = 1;
+            for (let i = 50; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let j = 50; j < canvas.height; j += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, j);
+                ctx.lineTo(canvas.width, j);
+                ctx.stroke();
+            }
+            // 2. DRAW MAIN CARTESIAN X AND Y AXES (Centered at Origin)
+            ctx.strokeStyle = '#4a4a6a';
+            ctx.lineWidth = 2;
+            // X-Axis
+            ctx.beginPath();
+            ctx.moveTo(0, startY);
+            ctx.lineTo(canvas.width, startY);
+            ctx.stroke();
+            // Y-Axis
+            ctx.beginPath();
+            ctx.moveTo(startX, 0);
+            ctx.lineTo(startX, canvas.height);
+            ctx.stroke();
+            // Label the Axes
+            ctx.fillStyle = '#8a8a9e';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText("+X", canvas.width - 20, startY - 10);
+            ctx.fillText("-X", 10, startY - 10);
+            ctx.fillText("+Y", startX + 10, 20);
+            ctx.fillText("-Y", startX + 10, canvas.height - 10);
+            // Draw Start Origin Anchor Dot
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(startX, startY, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillText("Origin (0,0)", startX - 75, startY + 20);
+            // 3. DRAW SCALAR PROPERTY: Path History Trail
+            if (pathHistory.length > 0) {
+                ctx.strokeStyle = '#ff5964';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                for (let point of pathHistory) {
+                    ctx.lineTo(point.x, point.y);
+                }
+                ctx.stroke();
+            }
+            // Calculations for Displacement vectors
+            const displacement = Math.hypot(particle.x - startX, particle.y - startY);
+            // 4. DRAW VECTOR PROPERTY: Straight-line displacement vector
+            if (displacement > 5) {
+                drawArrow(startX, startY, particle.x, particle.y, '#35a7ff', 2.5);
+            }
+            // 5. DRAW VELOCITY VECTOR: Directional pointer showing instant velocity heading
+            const velocityArrowScale = 15;
+            drawArrow(particle.x, particle.y, particle.x + (particle.vx * velocityArrowScale), particle.y + (particle.vy * velocityArrowScale), '#fae12f', 3);
+            // 6. Draw Particle Body
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+            ctx.fill();
+            // 7. Update Live UI Metrics
+            statTime.textContent = (frameCount / 60).toFixed(2) + "s";
+            statDistance.textContent = totalDistance.toFixed(1) + " px";
+            statDisplacement.textContent = displacement.toFixed(1) + " px";
+            // Correct coordinate display inversion so upwards is positive (+Y)
+            statPos.textContent = (`${Math.round(particle.x - startX)}, ${Math.round(startY - particle.y)}`);
+        }
+        // Loop Runner running continuously at 60 FPS
+        function updateSimulation() {
+            requestAnimationFrame(updateSimulation);
+            if (isMoving) {
+                const prevX = particle.x;
+                const prevY = particle.y;
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                // Canvas Boundary Collisions (Bounce)
+                if (particle.x - particle.radius < 0) {
+                    particle.x = particle.radius;
+                    particle.vx *= -1;
+                } else if (particle.x + particle.radius > canvas.width) {
+                    particle.x = canvas.width - particle.radius;
+                    particle.vx *= -1;
+                } if (particle.y - particle.radius < 0) {
+                    particle.y = particle.radius;
+                    particle.vy *= -1;
+                } else if (particle.y + particle.radius > canvas.height) {
+                    particle.y = canvas.height - particle.radius;
+                    particle.vy *= -1;
+                }
+                // Append historical vector point
+                pathHistory.push({ x: particle.x, y: particle.y });
+                // Track total distance step by step
+                const stepDistance = Math.hypot(particle.x - prevX, particle.y - prevY);
+                totalDistance += stepDistance;
+                frameCount++;
+            }
+            render();
+        }
+
+        // Initialization execution
+        updateVelocities();
+        render();
+        updateSimulation();
+    </script>
+    </body>
+    </html>

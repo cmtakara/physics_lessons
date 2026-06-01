@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Projectile Motion Simulator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .controls {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        input, select {
+            padding: 8px;
+            border-radius: 6px;
+            border: none;
+            background-color: #0f3460;
+            color: #fff;
+            width: 150px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #e94560;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            align-self: flex-end;
+        }
+        button:hover {
+            background-color: #ff3355;
+        }
+        canvas {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border: 2px solid #0f3460;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Projectile Motion Simulator</h1>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="angle">Initial Angle (°)</label>
+            <input type="number" id="angle" value="45" min="0" max="90">
+        </div>
+        <div class="control-group">
+            <label for="vX">Initial X Velocity</label>
+            <input type="number" id="vX" value="15" min="5" max="50">
+        </div>
+        <div class="control-group">
+            <label for="vY">Initial Y Velocity</label>
+            <input type="number" id="vY" value="15" min="-50" max="50">
+        </div>
+        <button id="fireBtn">Fire Projectile!</button>
+    </div>
+
+    <canvas id="canvas" width="800" height="500"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const fireBtn = document.getElementById('fireBtn');
+        
+        // Physics constants
+        const gravity = 0.2; // Negative acceleration in Y
+        const startX = 50;   // Starting X coordinate
+        const startY = 450;  // Starting Y coordinate (bottom-left)
+
+        let projectile = {
+            x: startX,
+            y: startY,
+            vx: 15,
+            vy: -15,
+            radius: 8,
+            isFlying: false
+        };
+
+        let path = []; // To store previous positions
+
+        function drawProjectile() {
+            ctx.beginPath();
+            ctx.arc(projectile.x, projectile.y, projectile.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#e94560';
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        function drawPath() {
+            if (path.length < 2) return;
+            ctx.beginPath();
+            ctx.moveTo(path[0].x, path[0].y);
+            for (let i = 1; i < path.length; i++) {
+                ctx.lineTo(path[i].x, path[i].y);
+            }
+            ctx.strokeStyle = '#0f3460';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+        }
+
+        function drawGroundAndAxis() {
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(canvas.width - 20, startY);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+        }
+
+        function updatePhysics() {
+            if (!projectile.isFlying) return;
+
+            // Apply acceleration (0 in X, negative in Y)
+            projectile.vx += 0;       
+            projectile.vy += gravity; 
+
+            // Update positions
+            projectile.x += projectile.vx;
+            projectile.y += projectile.vy;
+
+            // Save the current position for the path
+            path.push({ x: projectile.x, y: projectile.y });
+
+            // Stop condition (hits the ground)
+            if (projectile.y >= startY) {
+                projectile.y = startY; // lock to ground
+                projectile.isFlying = false;
+            }
+        }
+
+        function animate() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Redraw static elements
+            drawGroundAndAxis();
+
+            // Draw trace and projectile
+            drawPath();
+            drawProjectile();
+
+            // Update movement
+            updatePhysics();
+
+            requestAnimationFrame(animate);
+        }
+
+        function startProjectile() {
+            // Reset projectile and path
+            projectile.x = startX;
+            projectile.y = startY;
+            path = [{ x: startX, y: startY }];
+
+            // Parse inputs from user
+            const angleDeg = parseFloat(document.getElementById('angle').value);
+            const userVx = parseFloat(document.getElementById('vX').value);
+            const userVy = parseFloat(document.getElementById('vY').value);
+
+            // Compute velocities based on inputs
+            // Note: In Canvas, upward Y is negative, so we subtract Vy
+            projectile.vx = userVx;
+            projectile.vy = -userVy; 
+
+            projectile.isFlying = true;
+        }
+
+        fireBtn.addEventListener('click', startProjectile);
+
+        // Start the animation loop
+        animate();
+    </script>
+</body>
+</html>

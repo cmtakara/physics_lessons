@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forumulas and pieces</title>
+</head>
+
+<body>
+    <h1>Formulas and building blocks of formulas</h1>
+    <h2>Formulas</h2>
+    <ol>
+        <li>unit 1 -
+            <ol>
+                <li>lesson 1 -
+                    <ul>
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- Vector v -->
+                                <mover>
+                                    <mi>v</mi>
+                                    <mo>&rarr;</mo>
+                                </mover>
+
+                                <!-- Equals sign -->
+                                <mo>=</mo>
+
+                                <!-- Vector v-naught (subscript 0) -->
+                                <msub>
+                                    <mover>
+                                        <mi>v</mi>
+                                        <mo>&rarr;</mo>
+                                    </mover>
+                                    <mn>0</mn>
+                                </msub>
+
+                                <!-- Plus sign -->
+                                <mo>+</mo>
+
+                                <!-- Vector a -->
+                                <mover>
+                                    <mi>a</mi>
+                                    <mo>&rarr;</mo>
+                                </mover>
+
+                                <!-- Variable t -->
+                                <mi>t</mi>
+                            </math>
+                        </li>
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- Delta x -->
+                                <mi>&Delta;</mi>
+                                <mi>x</mi>
+
+                                <!-- Equals sign -->
+                                <mo>=</mo>
+
+                                <!-- Final x -->
+                                <mi>x</mi>
+
+                                <!-- Minus sign -->
+                                <mo>&minus;</mo>
+
+                                <!-- x naught -->
+                                <msub>
+                                    <mi>x</mi>
+                                    <mn>0</mn>
+                                </msub>
+                            </math>
+                        </li>
+                    </ul>
+                </li>
+                <li>lesson 2 -
+                    <ul>
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <mi>&Delta;</mi>
+                                <mi>x</mi>
+                                <mo>=</mo>
+                                <mi>x</mi>
+                                <mo>&minus;</mo>
+                                <msub>
+                                    <mi>x</mi>
+                                    <mn>0</mn>
+                                </msub>
+                            </math>
+                        </li>
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- Left Side: Vector v avg -->
+                                <msub>
+                                    <mover>
+                                        <mi>v</mi>
+                                        <mo>&rarr;</mo>
+                                    </mover>
+                                    <mi>avg</mi>
+                                </msub>
+
+                                <!-- Equals Sign -->
+                                <mo>=</mo>
+
+                                <!-- Right Side: Fraction -->
+                                <mfrac>
+                                    <!-- Numerator: Delta vector x -->
+                                    <mrow>
+                                        <mi>&Delta;</mi>
+                                        <mover>
+                                            <mi>x</mi>
+                                            <mo>&rarr;</mo>
+                                        </mover>
+                                    </mrow>
+
+                                    <!-- Denominator: Delta t -->
+                                    <mrow>
+                                        <mi>&Delta;</mi>
+                                        <mi>t</mi>
+                                    </mrow>
+                                </mfrac>
+                            </math>
+
+                        </li>
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- Left Side: Vector a avg -->
+                                <msub>
+                                    <mover>
+                                        <mi>a</mi>
+                                        <mo>&rarr;</mo>
+                                    </mover>
+                                    <mi>avg</mi>
+                                </msub>
+
+                                <!-- Equals Sign -->
+                                <mo>=</mo>
+
+                                <!-- Right Side: Fraction -->
+                                <mfrac>
+                                    <!-- Numerator: Delta vector v -->
+                                    <mrow>
+                                        <mi>&Delta;</mi>
+                                        <mover>
+                                            <mi>v</mi>
+                                            <mo>&rarr;</mo>
+                                        </mover>
+                                    </mrow>
+
+                                    <!-- Denominator: Delta t -->
+                                    <mrow>
+                                        <mi>&Delta;</mi>
+                                        <mi>t</mi>
+                                    </mrow>
+                                </mfrac>
+                            </math>
+
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    Lesson 3 -
+                    <ul>
+
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- Delta vector x -->
+                                <mi>&Delta;</mi>
+                                <mover>
+                                    <mi>x</mi>
+                                    <mo>&rarr;</mo>
+                                </mover>
+
+                                <mo>=</mo>
+
+                                <!-- Vector v_0 times t -->
+                                <msub>
+                                    <mover>
+                                        <mi>v</mi>
+                                        <mo>&rarr;</mo>
+                                    </mover>
+                                    <mn>0</mn>
+                                </msub>
+                                <mi>t</mi>
+
+                                <mo>+</mo>
+
+                                <!-- Fraction 1/2 -->
+                                <mfrac>
+                                    <mn>1</mn>
+                                    <mn>2</mn>
+                                </mfrac>
+
+                                <!-- Vector a times t squared -->
+                                <mover>
+                                    <mi>a</mi>
+                                    <mo>&rarr;</mo>
+                                </mover>
+                                <msup>
+                                    <mi>t</mi>
+                                    <mn>2</mn>
+                                </msup>
+                            </math>
+
+                        </li>
+                        <li>
+                            <ul>
+                                Three kinematic equations to use with constant acceleration to describe instantaneous
+                                linear motion.
+                                <li>
+                                    <math xmlns="http://w3.org" display="block">
+                                        <!-- v sub x -->
+                                        <msub>
+                                            <mi>v</mi>
+                                            <mi>x</mi>
+                                        </msub>
+
+                                        <!-- Equals sign -->
+                                        <mo>=</mo>
+
+                                        <!-- v sub 0x -->
+                                        <msub>
+                                            <mi>v</mi>
+                                            <mrow>
+                                                <mn>0</mn>
+                                                <mi>x</mi>
+                                            </mrow>
+                                        </msub>
+
+                                        <!-- Plus sign -->
+                                        <mo>+</mo>
+
+                                        <!-- a sub x -->
+                                        <msub>
+                                            <mi>a</mi>
+                                            <mi>x</mi>
+                                        </msub>
+
+                                        <!-- Variable t -->
+                                        <mi>t</mi>
+                                    </math>
+
+                                </li>
+                                <li>
+                                    <math xmlns="http://w3.org" display="block">
+                                        <!-- Delta x -->
+                                        <mi>&Delta;</mi>
+                                        <mi>x</mi>
+
+                                        <mo>=</mo>
+
+                                        <!-- v_0x times t -->
+                                        <msub>
+                                            <mi>v</mi>
+                                            <mrow>
+                                                <mn>0</mn>
+                                                <mi>x</mi>
+                                            </mrow>
+                                        </msub>
+                                        <mi>t</mi>
+
+                                        <mo>+</mo>
+
+                                        <!-- Fraction 1/2 -->
+                                        <mfrac>
+                                            <mn>1</mn>
+                                            <mn>2</mn>
+                                        </mfrac>
+
+                                        <!-- a_x times t squared -->
+                                        <msub>
+                                            <mi>a</mi>
+                                            <mi>x</mi>
+                                        </msub>
+                                        <msup>
+                                            <mi>t</mi>
+                                            <mn>2</mn>
+                                        </msup>
+                                    </math>
+                                    or
+                                    <math xmlns="http://w3.org" display="block">
+                                        <mi>x</mi>
+                                        <mo>=</mo>
+                                        <msub>
+                                            <mi>x</mi>
+                                            <mn>0</mn>
+                                        </msub>
+                                        <mo>+</mo>
+                                        <!-- v_0x times t -->
+                                        <msub>
+                                            <mi>v</mi>
+                                            <mrow>
+                                                <mn>0</mn>
+                                                <mi>x</mi>
+                                            </mrow>
+                                        </msub>
+                                        <mi>t</mi>
+
+                                        <mo>+</mo>
+
+                                        <!-- Fraction 1/2 -->
+                                        <mfrac>
+                                            <mn>1</mn>
+                                            <mn>2</mn>
+                                        </mfrac>
+
+                                        <!-- a_x times t squared -->
+                                        <msub>
+                                            <mi>a</mi>
+                                            <mi>x</mi>
+                                        </msub>
+                                        <msup>
+                                            <mi>t</mi>
+                                            <mn>2</mn>
+                                        </msup>
+                                    </math>
+
+                                </li>
+                                <br />
+                                <li>
+                                    <math xmlns="http://w3.org" display="block">
+                                        <!-- v_x squared -->
+                                        <msubsup>
+                                            <mi>v</mi>
+                                            <mi>x</mi>
+                                            <mn>2</mn>
+                                        </msubsup>
+
+                                        <mo>=</mo>
+
+                                        <!-- v_0x squared -->
+                                        <msubsup>
+                                            <mi>v</mi>
+                                            <mrow>
+                                                <mn>0</mn>
+                                                <mi>x</mi>
+                                            </mrow>
+                                            <mn>2</mn>
+                                        </msubsup>
+
+                                        <mo>+</mo>
+
+                                        <!-- 2 times a_x times Delta x -->
+                                        <mn>2</mn>
+                                        <msub>
+                                            <mi>a</mi>
+                                            <mi>x</mi>
+                                        </msub>
+                                        <mi>&Delta;</mi>
+                                        <mi>x</mi>
+                                    </math>
+                                    or
+                                    <math xmlns="http://w3.org" display="block">
+                                        <!-- v_x squared -->
+                                        <msubsup>
+                                            <mi>v</mi>
+                                            <mi>x</mi>
+                                            <mn>2</mn>
+                                        </msubsup>
+
+                                        <mo>=</mo>
+
+                                        <!-- v_0x squared -->
+                                        <msubsup>
+                                            <mi>v</mi>
+                                            <mrow>
+                                                <mn>0</mn>
+                                                <mi>x</mi>
+                                            </mrow>
+                                            <mn>2</mn>
+                                        </msubsup>
+
+                                        <mo>+</mo>
+
+                                        <!-- 2 times a_x times Delta x -->
+                                        <mn>2</mn>
+                                        <msub>
+                                            <mi>a</mi>
+                                            <mi>x</mi>
+                                        </msub>
+                                        <mo>
+                                            (
+                                        </mo>
+                                        <mi>x</mi>
+                                        <mo>-</mo>
+                                        <msub>
+                                            <mi>x</mi>
+                                            <mn>0</mn>
+                                        </msub>
+                                        <mo>
+                                            )
+                                        </mo>
+
+                                    </math>
+
+                                </li>
+                            </ul>
+                        </li>
+                        <br />
+                        <li>
+                            <math xmlns="http://w3.org" display="block">
+                                <!-- a sub g -->
+                                <msub>
+                                    <mi>a</mi>
+                                    <mi>g</mi>
+                                </msub>
+
+                                <!-- Equals sign -->
+                                <mo>=</mo>
+
+                                <!-- Variable g -->
+                                <mi>g</mi>
+
+                                <!-- Approximately equal to sign -->
+                                <mo>&asymp;</mo>
+
+                                <!-- Number 10 -->
+                                <mn>10</mn>
+
+                                <!-- Unit: meters (upright text) -->
+                                <mi mathvariant="normal">m</mi>
+
+                                <!-- Division slash for units -->
+                                <mo>/</mo>
+
+                                <!-- Unit: seconds squared -->
+                                <msup>
+                                    <mi mathvariant="normal">s</mi>
+                                    <mn>2</mn>
+                                </msup>
+                            </math>
+
+                        </li>
+
+                    </ul>
+                </li>
+                <li>Lesson 4 - none</li>
+                <li>
+                    Lesson 5 -
+                    <ul>
+<li>
+    <math xmlns="http://w3.org" display="block">
+  <!-- a squared -->
+  <msup>
+    <mi>a</mi>
+    <mn>2</mn>
+  </msup>
+  
+  <mo>+</mo>
+
+  <!-- b squared -->
+  <msup>
+    <mi>b</mi>
+    <mn>2</mn>
+  </msup>
+
+  <mo>=</mo>
+
+  <!-- c squared -->
+  <msup>
+    <mi>c</mi>
+    <mn>2</mn>
+  </msup>
+</math>
+
+</li>
+<li>
+    <math xmlns="http://w3.org" display="block">
+  <!-- sin theta -->
+  <mi mathvariant="normal">sin</mi>
+  <mi>&theta;</mi>
+
+  <mo>=</mo>
+
+  <!-- Opposite / Hypotenuse (a / c) -->
+  <mfrac>
+    <mi>a</mi>
+    <mi>c</mi>
+  </mfrac>
+</math>
+
+</li>
+<li>
+    <math xmlns="http://w3.org" display="block">
+  <!-- cos theta -->
+  <mi mathvariant="normal">cos</mi>
+  <mi>&theta;</mi>
+
+  <mo>=</mo>
+
+  <!-- Adjacent / Hypotenuse (b / c) -->
+  <mfrac>
+    <mi>b</mi>
+    <mi>c</mi>
+  </mfrac>
+</math>
+
+</li>
+<li>
+    <math xmlns="http://w3.org" display="block">
+  <!-- tan theta -->
+  <mi mathvariant="normal">tan</mi>
+  <mi>&theta;</mi>
+
+  <mo>=</mo>
+
+  <!-- Opposite / Adjacent (a / b) -->
+  <mfrac>
+    <mi>a</mi>
+    <mi>b</mi>
+  </mfrac>
+</math>
+
+</li>
+                    </ul>
+                </li>
+            </ol>
+        </li>
+    </ol>
+
+
+
+
+
+    <h2>Building Blocks</h2>
+    <math xmlns="http://www.w3.org/1998/Math/MathML">
+        <mover>
+            <mi>v</mi>
+            <mo mathsize="50%">&rarr;</mo>
+        </mover>
+    </math>
+
+    <br />
+
+    <math xmlns="http://w3.org">
+        <msub>
+            <mover>
+                <mi>F</mi>
+                <mo>&rarr;</mo>
+            </mover>
+            <mi>n</mi>
+        </msub>
+    </math>
+
+    <br />
+
+    <math xmlns="http://w3.org" display="block">
+        <munderover>
+            <!-- 1. The Base -->
+            <mo>&sum;</mo>
+
+            <!-- 2. The Underscript (Bottom) -->
+            <mrow>
+                <mi>i</mi>
+                <mo>=</mo>
+                <mn>1</mn>
+            </mrow>
+
+            <!-- 3. The Overscript (Top) -->
+            <mi>n</mi>
+        </munderover>
+
+        <!-- The expression being summed -->
+        <mi>i</mi>
+    </math>
+
+</body>
+
+</html>
